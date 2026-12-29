@@ -1,5 +1,5 @@
-const VERSION='0.8.8',CACHE='quest365-'+VERSION;
-const ASSETS=['./','./index.html','./engine.js?v=088-pages-1','./materials.js','./manifest.webmanifest','./pwa.js?v=088-pages-1'];
+const VERSION='0.8.9',CACHE='quest365-'+VERSION;
+const ASSETS=['./','./index.html','./engine.js?v=089-pages-1','./materials.js','./manifest.webmanifest','./pwa.js?v=089-pages-1'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.location.href),{cache:'reload'})));

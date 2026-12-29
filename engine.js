@@ -62,7 +62,7 @@ function questions(u){
   return result;
 }
 function chooseQuestion(all,stats,recent,followup){
-  const wrong=followup||stats.rows.findLast(a=>!a.ok)?.id;
+  const wrong=followup||stats.rows.slice().reverse().find(a=>!a.ok)?.id;
   const original=all.find(q=>q.id===wrong);
   let choices=all;
   if((followup||stats.weak)&&original){
@@ -71,7 +71,8 @@ function chooseQuestion(all,stats,recent,followup){
   }
   // 直近の出題を除外し、同じ類題群が少ない場合も直前の問題は繰り返さない。
   const ids=new Set(choices.map(q=>q.id));
-  const last=recent.filter(id=>ids.has(id)).slice(-Math.min(5,choices.length-1));
+  const limit=Math.min(5,choices.length-1);
+  const last=limit>0?[...new Set(recent.filter(id=>ids.has(id)).reverse())].slice(0,limit):[];
   if(last.length)choices=choices.filter(q=>!last.includes(q.id));
   const level=followup&&original?Math.max(1,original.level-1):stats.weak?1:stats.rows.length===0?1:stats.rows.length===1?2:3;
   const solved=new Set(stats.rows.filter(r=>r.ok).map(r=>r.id));
@@ -82,7 +83,7 @@ function chooseQuestion(all,stats,recent,followup){
   return choices[Math.floor(Math.random()*choices.length)];
 }
 
-function el(tag,text,cls){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}function btn(t,fn,cls){let e=el('button',t,cls);e.onclick=fn;return e}function sec(title,cls){let s=el('section',undefined,cls);if(title)s.append(el('h2',title));app.append(s);return s}function clear(){app.replaceChildren()}function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch{alert('端末に保存できません。ブラウザの設定を確認してください。');return false}}function profiles(){if(session)return;quiz=null;clear();let s=sec('今日も、ひとつ賢くなろう。','hero');s.append(el('p','自分のペースで学ぶ冒険へ。'));s=sec('学習する人を選ぶ');let g=el('div',undefined,'grid');db.profiles.forEach(p=>g.append(btn(p.avatar+' '+p.name+' ｜ '+grades[p.grade],()=>{active=p;dashboard()},'tile')));g.append(btn('＋ 新しい冒険者',register,'tile'));g.append(btn('学習データを取り込む',importScreen087,'tile'));s.append(g,el('p','この端末だけに保存します。Version 0.8.8','muted'))}function register(){clear();let s=sec('冒険者登録'),n=el('input'),g=el('select'),a=el('select');n.placeholder='ニックネーム';n.maxLength=24;grades.forEach((v,i)=>{let o=el('option',v);o.value=i;g.append(o)});avatars.forEach(v=>a.append(el('option',v)));s.append(el('label','ニックネーム'),n,el('label','学年'),g,el('label','アバター'),a,btn('冒険を始める',()=>{if(!n.value.trim()){n.focus();return}active={id:Date.now()+Math.random(),name:n.value.trim(),grade:+g.value,avatar:a.value,history:[],learning:{}};db.profiles.push(active);save();dashboard()},'primary'))}function xp(p){return p.history.reduce((a,r)=>a+10+r.correct*10,0)}function dashboard(){clear();let p=active,h=p.history,s=sec(p.avatar+' '+p.name+' の冒険','hero');$('#home').hidden=false;let x=xp(p)+(p.pending?.correct||0)*10;s.append(el('p',grades[p.grade]+' ｜ Lv.'+(1+Math.floor(x/100))+' ｜ '+x+' XP'),el('p','今日の学習：'+Math.floor(today()/60)+' / '+config().goal+'分'));if(p.pending)s.append(btn('続きから再開',()=>begin(p.pending.mode,p.pending.subject),'primary'),el('p','途中の学習：'+(p.pending.answered||0)+'問回答','muted'));progress();if(p.pending)return;if(today()>=config().goal*60)s.append(el('h2','本日の目標達成！ 🎉'));s=sec('今日のクエスト');s.append(btn('通常クエスト — 教科をバランスよく学習',()=>begin('通常'),'primary'),el('p','小3は国語・算数・理科・社会。中2は国語・数学・理科・社会・英語。','muted'),btn('集中クエスト — 教科を指定',choose,'primary'),el('p','実技教科・道徳・外国語活動は知識確認のみ。実技や価値観は評価しません。','muted'));s=sec('保護者・学習記録');s.append(btn('保護者設定',()=>gate(settings)),btn('プロフィール変更',()=>gate(edit)));h.slice(-8).reverse().forEach(r=>s.append(el('p',r.date+' ｜ '+r.subject+' '+r.correct+'/'+r.total)));if(!bank[p.grade])s.append(el('p','この学年の教材は準備中です。','muted'))}function choose(){clear();let s=sec('集中する教科を選ぶ');Object.keys(bank[active.grade]||{}).forEach(v=>s.append(btn(v+(knowledgeOnly(v)?' ｜ 知識確認':''),()=>begin('集中',v),'tile')));s.append(btn('戻る',dashboard))}
+function el(tag,text,cls){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}function btn(t,fn,cls){let e=el('button',t,cls);e.onclick=fn;return e}function sec(title,cls){let s=el('section',undefined,cls);if(title)s.append(el('h2',title));app.append(s);return s}function clear(){app.replaceChildren()}function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch{alert('端末に保存できません。ブラウザの設定を確認してください。');return false}}function profiles(){if(session)return;quiz=null;clear();let s=sec('今日も、ひとつ賢くなろう。','hero');s.append(el('p','自分のペースで学ぶ冒険へ。'));s=sec('学習する人を選ぶ');let g=el('div',undefined,'grid');db.profiles.forEach(p=>g.append(btn(p.avatar+' '+p.name+' ｜ '+grades[p.grade],()=>{active=p;dashboard()},'tile')));g.append(btn('＋ 新しい冒険者',register,'tile'));g.append(btn('学習データを取り込む',importScreen087,'tile'));s.append(g,el('p','この端末だけに保存します。Version 0.8.9','muted'))}function register(){clear();let s=sec('冒険者登録'),n=el('input'),g=el('select'),a=el('select');n.placeholder='ニックネーム';n.maxLength=24;grades.forEach((v,i)=>{let o=el('option',v);o.value=i;g.append(o)});avatars.forEach(v=>a.append(el('option',v)));s.append(el('label','ニックネーム'),n,el('label','学年'),g,el('label','アバター'),a,btn('冒険を始める',()=>{if(!n.value.trim()){n.focus();return}active={id:Date.now()+Math.random(),name:n.value.trim(),grade:+g.value,avatar:a.value,history:[],learning:{}};db.profiles.push(active);save();dashboard()},'primary'))}function xp(p){return p.history.reduce((a,r)=>a+10+r.correct*10,0)}function dashboard(){clear();let p=active,h=p.history,s=sec(p.avatar+' '+p.name+' の冒険','hero');$('#home').hidden=false;let x=xp(p)+(p.pending?.correct||0)*10;s.append(el('p',grades[p.grade]+' ｜ Lv.'+(1+Math.floor(x/100))+' ｜ '+x+' XP'),el('p','今日の学習：'+Math.floor(today()/60)+' / '+config().goal+'分'));if(p.pending)s.append(btn('続きから再開',()=>begin(p.pending.mode,p.pending.subject),'primary'),el('p','途中の学習：'+(p.pending.answered||0)+'問回答','muted'));progress();if(p.pending)return;if(today()>=config().goal*60)s.append(el('h2','本日の目標達成！ 🎉'));s=sec('今日のクエスト');s.append(btn('通常クエスト — 教科をバランスよく学習',()=>begin('通常'),'primary'),el('p','小3は国語・算数・理科・社会。中2は国語・数学・理科・社会・英語。','muted'),btn('集中クエスト — 教科を指定',choose,'primary'),el('p','実技教科・道徳・外国語活動は知識確認のみ。実技や価値観は評価しません。','muted'));s=sec('保護者・学習記録');s.append(btn('保護者設定',()=>gate(settings)),btn('プロフィール変更',()=>gate(edit)));h.slice(-8).reverse().forEach(r=>s.append(el('p',r.date+' ｜ '+r.subject+' '+r.correct+'/'+r.total)));if(!bank[p.grade])s.append(el('p','この学年の教材は準備中です。','muted'))}function choose(){clear();let s=sec('集中する教科を選ぶ');Object.keys(bank[active.grade]||{}).forEach(v=>s.append(btn(v+(knowledgeOnly(v)?' ｜ 知識確認':''),()=>begin('集中',v),'tile')));s.append(btn('戻る',dashboard))}
 function edit(){clear();let s=sec('プロフィール変更'),n=el('input'),g=el('select');n.value=active.name;n.maxLength=24;grades.forEach((v,i)=>{let o=el('option',v);o.value=i;g.append(o)});g.value=active.grade;s.append(n,g,btn('保存',()=>{if(!n.value.trim())return;active.name=n.value.trim();active.grade=+g.value;save();dashboard()},'primary'),btn('プロフィール削除',()=>{if(confirm('学習履歴も削除しますか？')){db.profiles=db.profiles.filter(p=>p!==active);save();active=null;home()}}))}let session=null, lastTick=performance.now(), breakTimer=null;
 const presets=[[20,10,3],[30,15,3],[40,20,5],[50,25,5],[60,30,5],[60,30,5],[60,30,5],[80,30,5],[90,30,5]];const day=()=>new Date().toLocaleDateString('ja-JP');const today=()=>active.studyDays?.[day()]||0;function config(){const [goal,,rest]=presets[active.grade];
   const saved=active.customTime||{};
@@ -138,7 +139,7 @@ function selectUnit(subject){
     const history=yearData().answers.filter(r=>r.unit.startsWith(active.grade+'/'+subject+'/'));
     const revisit=plan.find(u=>{
       if(!summary(u).mastered)return false;
-      const last=history.findLastIndex(r=>r.unit===unitId(u));
+      const last=lastIndex(history,r=>r.unit===unitId(u));
       return last>=0&&history.length-last>5;
     });
     if(revisit)return revisit;
@@ -147,8 +148,9 @@ function selectUnit(subject){
     ||plan.find(u=>!summary(u).mastered)||list.find(u=>!summary(u).mastered)
     ||list.slice().sort((a,b)=>lastSeen(a)-lastSeen(b))[0];
 }
+function lastIndex(rows,match){for(let i=rows.length-1;i>=0;i--)if(match(rows[i]))return i;return -1;}
 function lastSeen(unit){
-  return yearData().answers.findLastIndex(r=>r.unit===unitId(unit));
+  return lastIndex(yearData().answers,r=>r.unit===unitId(unit));
 }
 function nextTimed(){
   const p=session,data=yearData();
@@ -197,7 +199,7 @@ function begin(mode,subject){
   if(p.day!==day()){p.day=day();p.due=false;p.counts={};}
   if(p.scope!==scope()){p.scope=scope();p.counts={};delete p.current;delete p.result;delete p.draft;}
   session=p;
-  $('#home').hidden=true;
+  $('#home').hidden=false;
   lastTick=performance.now();
   lastActivity=Date.now();
   fraction=0;
@@ -329,7 +331,7 @@ function accepted(r,v){let correct=r[1][r[2]];
     '徳川家康':['とくがわいえやす'],'参勤交代':['さんきんこうたい'],'関東地方':['関東'],'近畿地方':['近畿'],'弱くなる':['弱く'],'小さく':['小さくなる'],'震えている':['ふるえている'],'根':['ね'],'睡眠':['すいみん'],'運動':['うんどう'],'食事':['しょくじ'],'消防署':['しょうぼうしょ'],'警察官':['けいさつかん'],'消防士':['しょうぼうし'],'正三角形':['せいさんかくけい'],'二等辺三角形':['にとうへんさんかくけい'],'木':['き'],'胸':['むね'],'北東':['ほくとう'],'水':['みず','水分','水を吸う','水を吸収する'],'南':['みなみ'],'北':['きた'],'東':['ひがし'],'西':['にし'],'葉':['は','葉っぱ'],'茎':['くき'],'植物':['植物の体','しょくぶつ'],'札幌市':['札幌','さっぽろし'],'形容詞':['けいようし']};return [correct,...(aliases[correct]||[])].some(a=>norm(a)===norm(v))}
 function question(){
   clear();
-  const q=quiz,r=q.questions[0],s=sec(q.subject+' ／ '+q.unit);
+  const q=quiz,r=q.questions[0],s=sec(q.subject+' ／ '+q.unit,'question-screen');
   s.append(el('p',(session.confirming?'類題で確認 ｜ ':session.review?'復習 ｜ ':'')+difficulty[q.level]+' ｜ 回答 '+session.answered+'問','muted'),el('h2',r[0]));
   if(knowledgeOnly(q.subject))s.append(el('p','知識確認のみ。実技や考え方は採点しません。','muted'));
   if(session.review){
@@ -353,8 +355,8 @@ function question(){
     n.readOnly=true;
     check.disabled=true;
     n.classList.add(ok?'ok':'bad');
-    s.append(el('h3',ok?'正解！':'もう一歩！'),el('p','答え：'+r[1][r[2]]),el('p',r[3]),
-      btn(!ok&&!session.confirming?'次へ・類題で確認':'次へ',()=>{if(quiz===q)advance()},'primary'));
+    s.append(el('h3',ok?'正解！':'もう一歩！','result-heading'),el('p','答え：'+r[1][r[2]],'result-answer'),el('p',r[3],'result-explanation'),
+      btn(!ok&&!session.confirming?'次へ・類題で確認':'次へ',()=>{if(quiz===q){try{advance()}catch(e){console.error(e);alert('次の問題を準備できませんでした。ホームから再開してください。')}}},'primary'));
   }
   const check=btn('答え合わせ',()=>{
     if(q.answered||!n.value.trim()||quiz!==q)return;
@@ -379,7 +381,7 @@ function question(){
   window.scrollTo(0,0);
 
 }
-function home(){if(session)return;quiz=null;clear();let s=sec('BG365','hero');s.append(el('h1','QUEST 365'),el('p','365日、自分のペースで成長する。'));s=sec('学習メニュー');let g=el('div',undefined,'grid');g.append(btn('QUEST｜毎日の学習',profiles,'tile primary'));for(let t of ['STUDIO｜テスト・プリント','AI TEACHER｜学習サポート','FAMILY 365｜保護者・学習管理']){let b=btn(t+'（準備中）',()=>{},'tile');b.disabled=true;g.append(b)}s.append(g,el('p','小3・中2の教材を収録。年間計画は目安です。','muted'),el('p','Version 0.8.8','muted'));}migrate();$('#home').onclick=home;home();
+function home(){if(session){if(!confirm("ここまでの学習を保存してホームに戻りますか？ 次は続きから始められます。"))return;if(!save())return;clearInterval(breakTimer);session=null;quiz=null;}quiz=null;clear();let s=sec('BG365','hero');s.append(el('h1','QUEST 365'),el('p','365日、自分のペースで成長する。'));s=sec('学習メニュー');let g=el('div',undefined,'grid');g.append(btn('QUEST｜毎日の学習',profiles,'tile primary'));for(let t of ['STUDIO｜テスト・プリント','AI TEACHER｜学習サポート','FAMILY 365｜保護者・学習管理']){let b=btn(t+'（準備中）',()=>{},'tile');b.disabled=true;g.append(b)}s.append(g,el('p','小3・中2の教材を収録。年間計画は目安です。','muted'),el('p','Version 0.8.9','muted'));}migrate();$('#home').onclick=home;home();
 function exportLearningData085(){const payload={format:'BG365-learning-export',version:2,exportedAt:new Date().toISOString(),data:db};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='QUEST365-learning-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importScreen087(){
  clear();const s=sec('学習データを取り込む');const status=el('p','バックアップJSONを選択してください。');status.setAttribute('role','status');
@@ -403,3 +405,5 @@ function importLearningData085(file,section,status){
 }
 function migrationSettings085(){clear();let s=sec('学習データの移行');s.append(el('p','Originを変更する場合だけ使用します。同じ端末・同じURLでは通常不要です。','muted'));s.append(btn('学習データを書き出す',exportLearningData085,'primary'));const input=el('input');input.type='file';input.accept='application/json';input.onchange=()=>{if(input.files[0])importLearningData085(input.files[0])};s.append(el('label','バックアップJSONを選択'),input,btn('戻る',dashboard))}
 function settings(){clear();let s=sec('保護者設定'),c=config(),fields={};for(let [k,t,max] of [['goal','1日の目標（分）',180],['rest','休憩（分）',5]]){let n=el('input');n.type='number';n.min=k==='rest'?3:1;n.max=max;n.value=c[k];fields[k]=n;s.append(el('label',t),n)}s.append(el('p','連続学習は30分。休憩は3〜5分です。','muted'));const school=schoolSettings(s);s.append(btn('保存',()=>{for(const [subject,field] of Object.entries(school))yearData().school[subject]=field.value;active.customTime={...active.customTime};for(let k in fields)active.customTime[k]=Math.max(+fields[k].min,Math.min(+fields[k].max,Math.round(+fields[k].value)||c[k]));save();dashboard()},'primary'),btn('学習データ移行',migrationSettings085),btn('学年別の初期設定に戻す',()=>{delete active.customTime;save();dashboard()}),btn('戻る',dashboard))}
+
+window.questCanReload=()=>!session;
