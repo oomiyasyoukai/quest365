@@ -1,0 +1,57 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173d42"><link rel="manifest" href="manifest.webmanifest"><title>BG365｜QUEST 365</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f3;color:#233b39;font:16px system-ui,sans-serif}header{background:#173d42;color:#fff;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:22px}small{display:block;color:#9ad4c7;letter-spacing:2px}main{max-width:960px;margin:auto;padding:24px 16px}section{background:white;border-radius:22px;padding:24px;margin-bottom:16px;box-shadow:0 6px 24px #123b4210}h1,h2{margin-top:0}button,input,select{font:inherit;border-radius:12px;padding:13px;border:1px solid #d2e0dc}button{cursor:pointer;background:#e8f3ee;color:#214b43;font-weight:bold}button.primary{background:#187c69;color:white;border:0}button:disabled{opacity:.5;cursor:default}input,select{background:white;width:100%;margin:5px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tile{text-align:left;min-height:85px}.muted{color:#647a76;font-size:14px}.hero{background:linear-gradient(120deg,#14564f,#238b75);color:white}.hero .muted{color:#d4f2e7}.bar{height:9px;background:#dce9e5;border-radius:9px;overflow:hidden}.bar i{display:block;background:#eab95e;height:100%}.answer{display:block;width:100%;margin:9px 0;text-align:left}.ok{background:#c9f1d8}.bad{background:#ffe1df}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}#notice{color:#a34b28} @media(max-width:500px){section{padding:17px}header{padding:15px}header b{font-size:18px}}
+[hidden]{display:none!important}input.ok{background:#c9f1d8}input.bad{background:#ffe1df} .hero .bar{background:#ffffff44}.exercise{font-size:100px;text-align:center;animation:stretch 2s ease-in-out infinite}@keyframes stretch{50%{transform:translateY(-10px) scale(1.08)}}@media(prefers-reduced-motion:reduce){.exercise{animation:none}}
+.period{padding:12px;background:#f0f5f3;border-radius:12px}
+.period p{margin:6px 0;font-weight:bold}.period small{letter-spacing:0;color:#355b54}
+.unit{white-space:pre-line;line-height:1.7;border-top:1px solid #d2e0dc;padding-top:12px}
+summary{cursor:pointer;font-weight:bold;padding:12px 0}
+section,button{overflow-wrap:any}button{min-height:46px}
+/* Narrow phones and the embedded preview share the same content-width rules. */
+@media (max-width: 500px) {
+  body { line-height: 1.55; overflow-wrap: anywhere; }
+  header { padding: 12px; gap: 8px; }
+  header > div { min-width: 0; }
+  header b { font-size: clamp(16px, 4.8vw, 19px); }
+  header small { font-size: 11px; letter-spacing: 1.5px; }
+  #home { flex: none; white-space: nowrap; padding: 8px 12px; }
+  main { padding: 12px; }
+  section { min-width: 0; padding: 16px; border-radius: 16px; margin-bottom: 12px; }
+  h1, h2, h3, p { margin: 0 0 12px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 20px; line-height: 1.45; }
+  h3 { font-size: 18px; }
+  section > :last-child { margin-bottom: 0; }
+  section > button { display: block; width: 100%; margin: 8px 0; text-align: center; }
+  button, input, select { min-width: 0; max-width: 100%; font-size: 16px; padding: 10px 12px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .grid:has(.period) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { min-height: 54px; text-align: left; padding: 12px; }
+  .period { padding: 10px; min-width: 0; }
+  .period small { font-size: 13px; }
+  .bar { margin-bottom: 10px; }
+  summary { padding: 12px 0; }
+  .exercise { font-size: 76px; }
+}
+@media (max-width: 310px) {
+  header, main { padding: 8px; }
+  section { padding: 12px; }
+  .grid:has(.period) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 500px) and (max-width: 950px) and (min-aspect-ratio: 19/10) {
+  header, main { padding: 8px 14px; }
+  section { padding: 14px; margin-bottom: 10px; }
+  h1, h2, h3, p { margin: 0 0 8px; }
+  h2 { font-size: 20px; }
+  .exercise { font-size: 60px; }
+  .tile { min-height: 54px; }
+  section > button { margin: 4px; }
+}
+
+.period { padding: 12px; }
+@media (max-width: 600px) { .grid:has(.period) { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+button,input,select { touch-action: manipulation; }
+input,select { font-size: 16px; }
+@media (max-width:600px){ section { padding: 14px; } .primary { min-height: 44px; } }
+</style><header><div><small>OMIYA WORKS</small><b>BG365｜QUEST 365</b></div><button id="home">ホーム</button></header><main id="app">教材を読み込めません。教材ファイルと学習エンジンを確認してください。</main><script src="materials.js"></script>
+<script src="engine.js?v=085-pages-1"></script><script>if('serviceWorker' in navigator){const badge=document.createElement('div');badge.id='offline-status';badge.textContent='オフライン準備を確認中';document.body.append(badge);navigator.serviceWorker.register('./sw.js').then(async()=>{const cache=await caches.open('quest365-0.8.5-pages-1');const files=['./','./index.html','./engine.js','./materials.js','./manifest.webmanifest'];const ok=(await Promise.all(files.map(x=>cache.match(new URL(x,location.href).href)))).every(Boolean);badge.textContent=ok?'オフライン利用準備完了':'キャッシュ準備中';}).catch(()=>{badge.textContent='オフライン準備未完了';});}</script>
+<style>@media (min-width:700px) and (orientation:landscape){main{max-width:1280px}section{padding:28px}h1{font-size:40px}h2{font-size:30px}input,select,button{font-size:22px;padding:16px 18px}section>button{min-height:64px}}@media (min-width:600px){input,select,button{font-size:20px}.answer{min-height:64px}}#offline-status{position:fixed;right:12px;bottom:12px;background:#173d42;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;z-index:20}</style></body></html>
